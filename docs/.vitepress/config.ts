@@ -297,7 +297,7 @@ export default withPwa(
           },
         ],
       },
-      workbox: {
+      generateSW: {
         // precache はアプリシェル（ハッシュ付き＝内容不変な assets 一式）に限定する。
         // HTML はあえて含めない：precache された HTML は「その時点のトップ／サイドバー／
         // 最新リンク」を丸ごと凍結してしまい、毎日中身が変わるコンテンツと相性が悪い。
@@ -324,7 +324,7 @@ export default withPwa(
           // VitePress の hashmap.json は同名のまま中身が変わる（新記事チャンク名を保持）。
           // 古い版に固定されると内部遷移で新ページを見つけられないため常に最新を優先。
           {
-            urlPattern: ({ url }) => url.pathname.endsWith('/hashmap.json'),
+            urlPattern: /\/hashmap\.json$/,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'vp-hashmap',
@@ -335,7 +335,7 @@ export default withPwa(
           // 検索インデックスはハッシュ付きで内容不変だがサイズが大きいため、初回利用時にキャッシュする。
           // 新しいインデックスは別URLになり、古い版は expiration により順次削除される。
           {
-            urlPattern: ({ url }) => /\/@localSearchIndex[^/]*\.js$/.test(url.pathname),
+            urlPattern: /\/@localSearchIndex[^/]*\.js$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'vp-local-search-index',
@@ -345,7 +345,7 @@ export default withPwa(
           },
           // OG 画像は実行時にネットワーク優先でキャッシュ（オフライン閲覧の必須要件ではない）
           {
-            urlPattern: ({ url }) => url.pathname.includes('/og/'),
+            urlPattern: /\/og\//,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'og-images',
